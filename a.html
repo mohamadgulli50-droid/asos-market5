@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#091311" />
+  <title>ئاسوس مارکێت — سیستەمێ قەرزێن کۆمپانیا</title>
+  <style>
+    :root {
+      --bg: #08110f;
+      --panel: #0f1d1a;
+      --panel-2: #152824;
+      --panel-3: #1b332e;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --green-dark: #059669;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --coral: #f97316;
+      --coral-soft: rgba(249, 115, 22, 0.16);
+      --gold: #f59e0b;
+      --gold-soft: rgba(245, 158, 11, 0.14);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.16);
+      --border: #233b35;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: radial-gradient(circle at top, #102621 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* PIN Lock Screen */
+    #lockScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: radial-gradient(circle at top, #132e28 0%, #070e0d 75%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .lock-card {
+      width: 100%;
+      max-width: 340px;
+      background: rgba(17, 33, 29, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .lock-icon {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 10px;
+      border-radius: 14px;
+      background: var(--green-soft);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      color: var(--green);
+    }
+
+    .lock-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--green);
+      margin: 0;
+    }
+
+    .lock-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin: 4px 0 14px;
+    }
+
+    .lock-prompt {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+    }
+
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .pin-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid var(--green);
+      background: transparent;
+      transition: 0.15s;
+    }
+
+    .pin-dot.filled {
+      background: var(--green);
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .key-btn {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .key-btn:active {
+      background: var(--panel-3);
+      transform: scale(0.97);
+    }
+
+    .key-unlock {
+      background: #dc2626;
+      border-color: #ef4444;
+      color: #fff;
+      font-size: 0.92rem;
+    }
+
+    .pin-error {
+      color: #fca5a5;
+      font-size: 0.78rem;
+      min-height: 18px;
+      margin-top: 8px;
+    }
+
+    /* Main App */
+    #appShell {
+      display: none;
+      padding-bottom: 40px;
+    }
+
+    .topbar {
+      background: rgba(12, 24, 21, 0.95);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(10px);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--green-soft);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      color: var(--green);
+    }
+
+    .brand-name {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--green);
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .online-pill {
+      background: var(--green-soft);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      font-size: 0.72rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .online-pill.local {
+      background: var(--gold-soft);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-coral {
+      background: var(--coral);
+      color: #fff;
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #052e16;
+    }
+
+    .btn-outline {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger-sm {
+      background: var(--red-soft);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .tabs-bar {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0 18px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tab-btn.active {
+      color: var(--green);
+      border-bottom-color: var(--green);
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .kpi-card.highlight {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.12), var(--panel));
+    }
+
+    .kpi-title {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-num {
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .kpi-num.green { color: #34d399; }
+    .kpi-num.gold { color: #fbbf24; }
+
+    .kpi-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+
+    .dash-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .dash-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .box-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      margin: 0 0 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .recent-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 13px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .recent-name {
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .recent-date {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .amt-plus {
+      color: #f87171;
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .amt-minus {
+      color: #34d399;
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .chart-wrap {
+      display: flex;
+      align-items: flex-end;
+      gap: 14px;
+      height: 240px;
+      padding: 16px 10px 8px;
+      border-bottom: 1px solid var(--border);
+      border-left: 1px solid var(--border);
+    }
+
+    .bar-col {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bar-fill {
+      width: 100%;
+      max-width: 72px;
+      background: linear-gradient(180deg, #34d399, #059669);
+      border-radius: 8px 8px 0 0;
+      min-height: 4px;
+      transition: height 0.25s ease;
+    }
+
+    .bar-val {
+      font-size: 0.72rem;
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+
+    .bar-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .companies-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+    }
+
+    .comp-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+    }
+
+    .comp-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .comp-name {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .comp-meta {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .comp-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--panel-2);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .comp-stat-lbl {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .comp-stat-val {
+      font-size: 0.88rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .comp-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.86rem;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--green);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+
+    th {
+      background: var(--panel-2);
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+
+    .tag-debt {
+      background: var(--coral-soft);
+      color: #fdba74;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .tag-pay {
+      background: var(--green-soft);
+      color: #6ee7b7;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .statement-banner {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .code-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: monospace;
+      color: #34d399;
+      margin: 10px 0;
+      word-break: break-all;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 450px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 11px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .rem-preview {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.86rem;
+    }
+
+    @media print {
+      #lockScreen, .topbar, .tabs-bar, .no-print {
+        display: none !important;
+      }
+      body {
+        background: #fff;
+        color: #000;
+      }
+      .box, .statement-banner, th, td {
+        background: #fff !important;
+        color: #000 !important;
+        border-color: #cbd5e1 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- شاشا ژمارا نهێنی (PIN) -->
+  <div id="lockScreen">
+    <div class="lock-card">
+      <div class="lock-icon">🏪</div>
+      <h1 class="lock-title">ئاسوس مارکێت</h1>
+      <div class="lock-sub">سیستەمێ قەرزێن کۆمپانیا - باتێفا</div>
+      <div class="lock-prompt">ژمارا نهێنی (PIN) بنڤیسە</div>
+      <div class="pin-dots" id="pinDots">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+      <div class="keypad">
+        <button class="key-btn" onclick="pressPin('1')">1</button>
+        <button class="key-btn" onclick="pressPin('2')">2</button>
+        <button class="key-btn" onclick="pressPin('3')">3</button>
+        <button class="key-btn" onclick="pressPin('4')">4</button>
+        <button class="key-btn" onclick="pressPin('5')">5</button>
+        <button class="key-btn" onclick="pressPin('6')">6</button>
+        <button class="key-btn" onclick="pressPin('7')">7</button>
+        <button class="key-btn" onclick="pressPin('8')">8</button>
+        <button class="key-btn" onclick="pressPin('9')">9</button>
+        <button class="key-btn" onclick="pressPin('0')">0</button>
+        <button class="key-btn" onclick="clearPin()">⌫</button>
+        <button class="key-btn key-unlock" onclick="submitPin()">ڤەکرن</button>
+      </div>
+      <div class="pin-error" id="pinError"></div>
+    </div>
+  </div>
+
+  <!-- ئەپلیکەیشنا سەرەکی -->
+  <div id="appShell">
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-logo">🏪</div>
+        <div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="brand-name">ئاسوس مارکێت</span>
+            <span class="online-pill" id="syncStatusBadge">● ئۆنلاین نهێنی</span>
+          </div>
+          <div class="brand-sub">سیستەمێ قەرزێن کۆمپانیا - باتێفا</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn btn-coral" onclick="openTxModal('debt')">+ قایما قەرزی</button>
+        <button class="btn btn-green" onclick="openTxModal('payment')">+ وەسلێ پارەدانێ</button>
+      </div>
+    </header>
+
+    <nav class="tabs-bar">
+      <button class="tab-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">📊 داشبۆرد</button>
+      <button class="tab-btn" data-tab="companies" onclick="switchTab('companies')">🏢 شەریکە</button>
+      <button class="tab-btn" data-tab="invoices" onclick="switchTab('invoices')">🧾 قایمە و وەسل</button>
+      <button class="tab-btn" data-tab="statement" onclick="switchTab('statement')">📄 کەشفێ حیسابی</button>
+      <button class="tab-btn" data-tab="settings" onclick="switchTab('settings')">⚙️ رێکخستن و ئۆنلاین</button>
+    </nav>
+
+    <main class="container">
+      <!-- ١. داشبۆرد -->
+      <section id="page-dashboard" class="page active">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div>
+              <div class="kpi-title">مەجموعێ مەردرێ گشتی</div>
+              <div class="kpi-num" id="kpiTotalDebt">0 د.ع</div>
+            </div>
+            <div class="kpi-badge">🧾</div>
+          </div>
+
+          <div class="kpi-card">
+            <div>
+              <div class="kpi-title">پارێ هاتیە دان / وەسل</div>
+              <div class="kpi-num green" id="kpiTotalPaid">0 د.ع</div>
+            </div>
+            <div class="kpi-badge">💵</div>
+          </div>
+
+          <div class="kpi-card highlight">
+            <div>
+              <div class="kpi-title">باقیێ مەین ل سەر مە</div>
+              <div class="kpi-num gold" id="kpiRemaining">0 د.ع</div>
+            </div>
+            <div class="kpi-badge">⚠️</div>
+          </div>
+
+          <div class="kpi-card">
+            <div>
+              <div class="kpi-title">ژمارا شەریکا</div>
+              <div class="kpi-num" id="kpiCompCount">0 شەریکە</div>
+            </div>
+            <div class="kpi-badge">🏢</div>
+          </div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="box">
+            <h2 class="box-title">دوماهیێ براڤکرن تۆمارکرن</h2>
+            <div id="recentActivityList"></div>
+          </div>
+
+          <div class="box">
+            <h2 class="box-title">شەریکێن بترین قەرز ل سەر دکانێ هەی</h2>
+            <div class="chart-wrap" id="debtChart"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ٢. شەریکە -->
+      <section id="page-companies" class="page">
+        <div class="box" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <input type="text" id="companySearch" placeholder="لێگەڕیان ب ناڤێ شەریکێ یان ژمارا تەلەفۆنێ..." style="max-width:340px;" oninput="renderCompanies()" />
+          <button class="btn btn-green" onclick="openCompanyModal()">+ زێدەکرنا شەریکەکا نوی</button>
+        </div>
+        <div class="companies-grid" id="companiesGrid"></div>
+      </section>
+
+      <!-- ٣. قایمە و وەسل -->
+      <section id="page-invoices" class="page">
+        <div class="box">
+          <div class="filter-row">
+            <input type="text" id="invSearch" placeholder="گەڕیان ب ناڤێ شەریکێ یان ژمارا قایمێ..." oninput="renderInvoices()" />
+            <select id="invTypeFilter" onchange="renderInvoices()">
+              <option value="all">هەمی (قایمە و وەسل)</option>
+              <option value="debt">قایما قەرزی</option>
+              <option value="payment">وەسلێ پارەدانێ</option>
+            </select>
+            <input type="date" id="invFromDate" onchange="renderInvoices()" />
+            <input type="date" id="invToDate" onchange="renderInvoices()" />
+            <button class="btn btn-outline" onclick="resetInvoiceFilters()">پاککرنا فلتەری</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>رێکەفت</th>
+                  <th>شەریکە</th>
+                  <th>جور</th>
+                  <th>ژمارا قایمێ / تێبینی</th>
+                  <th>بڕێ پارەی ل دەڤ</th>
+                  <th>کردار</th>
+                </tr>
+              </thead>
+              <tbody id="invoicesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ٤. کەشفێ حیسابی -->
+      <section id="page-statement" class="page">
+        <div class="box no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <select id="statementCompanySelect" style="max-width:280px;" onchange="renderStatement()"></select>
+          <button class="btn btn-outline" onclick="window.print()">🖨️ چاپکرنا کەشفی (A4)</button>
+        </div>
+
+        <div class="box">
+          <div class="statement-banner">
+            <div>
+              <div style="font-size:1.15rem; font-weight:800;" id="stmtTitle">ئاسوس مارکێت - ASOS MARKET</div>
+              <div style="font-size:0.8rem; color:var(--muted);" id="stmtSub">باتێفا - کوردستان • کەشفێ حیسابێ شەریکێ</div>
+            </div>
+            <div style="font-size:0.82rem; color:var(--muted);" id="stmtDate"></div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div>
+                <div class="kpi-title">مەجموعێ قایمەیان</div>
+                <div class="kpi-num" id="stmtDebt">0 د.ع</div>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div>
+                <div class="kpi-title">پارێ هاتیە دان</div>
+                <div class="kpi-num green" id="stmtPaid">0 د.ع</div>
+              </div>
+            </div>
+            <div class="kpi-card highlight">
+              <div>
+                <div class="kpi-title">باقیێ مەین</div>
+                <div class="kpi-num gold" id="stmtRem">0 د.ع</div>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div>
+                <div class="kpi-title">مەجموعێ وەسلان</div>
+                <div class="kpi-num" id="stmtPayCount">0 د.ع</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>رێکەفت</th>
+                  <th>ژمارا قایمێ و تێبینی</th>
+                  <th>قایمە (+)</th>
+                  <th>وەسل (-)</th>
+                  <th>ماوە (الرصید)</th>
+                </tr>
+              </thead>
+              <tbody id="statementBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ٥. رێکخستن و ئۆنلاین -->
+      <section id="page-settings" class="page">
+        <div class="settings-grid">
+          <div class="box">
+            <h2 class="box-title">گوهۆڕینا ژمارا نهێنی (PIN)</h2>
+            <div class="form-group">
+              <label>ژمارا نهێنی یا نوی (٤ ژمارە)</label>
+              <input type="password" id="newPinInput" maxlength="4" placeholder="••••" />
+            </div>
+            <button class="btn btn-green" onclick="changePin()">گوهۆڕینا ژمارا نهێنی</button>
+          </div>
+
+          <div class="box">
+            <h2 class="box-title">رێکخستنا Firebase Live Sync</h2>
+            <div class="form-group">
+              <label>لینکێ Firebase Realtime Database</label>
+              <input type="text" id="firebaseUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com" />
+            </div>
+            <div class="form-group">
+              <label>کۆدێ تایبەت یێ Sync ID (ل لابتۆپ و موبایلێ هەمان تشت بنڤیسە)</label>
+              <input type="text" id="syncIdInput" placeholder="asos-market-batifa-2026" />
+            </div>
+            <div class="code-box" id="syncIdDisplay">asos-market-batifa-2026</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-green" onclick="saveCloudConfig()">خەزنکرن و Sync</button>
+              <button class="btn btn-outline" onclick="regenerateSyncId()">کرینا کۆدێ نوی</button>
+              <button class="btn btn-outline" onclick="pullFromCloud(true)">ڕاکێشان ژ Cloud</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="box">
+          <h2 class="box-title">هەڵگرتن و ڤەگەراندنا داتایان (Backup)</h2>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-green" onclick="downloadBackup()">⬇️ داونلۆدکرنا Backup</button>
+            <label class="btn btn-outline" style="cursor:pointer;">
+              ⬆️ ڤەگەراندنا Backup
+              <input type="file" accept=".json" style="display:none;" onchange="restoreBackup(event)" />
+            </label>
+            <button class="btn btn-outline" onclick="lockApp()">🔒 قفلکرنا سیستەمی</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal: زێدەکرنا شەریکێ -->
+  <div class="modal-backdrop" id="companyModal">
+    <div class="modal-card">
+      <h3 style="margin-top:0;">زێدەکرنا شەریکەکا نوی</h3>
+      <div class="form-group">
+        <label>ناڤێ شەریکێ</label>
+        <input type="text" id="compNameInput" placeholder="نموونە: التونسا" />
+      </div>
+      <div class="form-group">
+        <label>ژمارا تەلەفۆنێ</label>
+        <input type="text" id="compPhoneInput" placeholder="0750..." />
+      </div>
+      <div class="form-group">
+        <label>جهـ / تێبینی</label>
+        <input type="text" id="compNoteInput" placeholder="زاخو - باتێفا" />
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+        <button class="btn btn-outline" onclick="closeModals()">پاشگەزبوون</button>
+        <button class="btn btn-green" onclick="saveCompany()">خەزنکرن</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: زێدەکرنا قایمە / وەسل -->
+  <div class="modal-backdrop" id="txModal">
+    <div class="modal-card">
+      <h3 id="txModalTitle" style="margin-top:0;">زێدەکرنا قایما قەرزی</h3>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>شەریکە</label>
+          <select id="txCompanySelect"></select>
+        </div>
+        <div class="form-group">
+          <label>رێکەفت</label>
+          <input type="date" id="txDateInput" />
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label id="txAmountLabel">بڕێ قایمەیێ (د.ع)</label>
+          <input type="number" id="txAmountInput" placeholder="0" oninput="updateRemainingPreview()" />
+        </div>
+        <div class="form-group" id="txPaidGroup">
+          <label>پارێ وەسل / دایی (د.ع)</label>
+          <input type="number" id="txPaidInput" placeholder="0" value="0" oninput="updateRemainingPreview()" />
+        </div>
+      </div>
+
+      <div class="rem-preview" id="txRemainingBox">
+        <span style="color:var(--muted);">باقیێ ڤێ قایمەیێ:</span>
+        <strong id="txRemainingValue" style="color:#fbbf24;">0 د.ع</strong>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>ژمارا قایمێ</label>
+          <input type="text" id="txInvNoInput" placeholder="نموونە: 1045" />
+        </div>
+        <div class="form-group">
+          <label>تێبینی</label>
+          <input type="text" id="txNoteInput" placeholder="نموونە: موادی خارن" />
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+        <button class="btn btn-outline" onclick="closeModals()">پاشگەزبوون</button>
+        <button class="btn btn-green" onclick="saveTransaction()">تۆمارکرن</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DB_KEY = "asos_market_debts_v1";
+    const PIN_KEY = "asos_market_pin_v1";
+    const SYNC_KEY = "asos_market_sync_id_v1";
+    const FB_URL_KEY = "asos_market_firebase_url_v1";
+
+    let pinBuffer = "";
+    let currentTxType = "debt";
+    let isCloudUpdating = false;
+
+    const defaultData = {
+      updatedAt: Date.now(),
+      companies: [
+        { id: "c1", name: "التونسا", phone: "07504087122", note: "زاخو - باتێفا" },
+        { id: "c2", name: "زیر", phone: "07504032344", note: "زاخو - باتێفا" },
+        { id: "c3", name: "محمود", phone: "07504001566", note: "باتێفا" },
+        { id: "c4", name: "دەم هات", phone: "07504002788", note: "باتێفا" },
+        { id: "c5", name: "بیوار مەنزەفات", phone: "07504003900", note: "ئاکرێ" }
+      ],
+      transactions: [
+        { id: "t1", companyId: "c1", type: "debt", amount: 450000, date: "2026-11-24", invNo: "101", note: "قایما سەرەکی - موادی خارن" },
+        { id: "t2", companyId: "c1", type: "payment", amount: 150000, date: "2026-11-24", invNo: "101", note: "وەسلێ ل گەل قایمێ" },
+        { id: "t3", companyId: "c2", type: "debt", amount: 320000, date: "2026-11-24", invNo: "204", note: "قایما سەرەکی" }
+      ]
+    };
+
+    let db = JSON.parse(localStorage.getItem(DB_KEY) || "null") || defaultData;
+    if (!db.updatedAt) db.updatedAt = Date.now();
+    if (!localStorage.getItem(PIN_KEY)) localStorage.setItem(PIN_KEY, "1234");
+    if (!localStorage.getItem(SYNC_KEY)) localStorage.setItem(SYNC_KEY, "asos-market-batifa-2026");
+    if (!localStorage.getItem(FB_URL_KEY)) localStorage.setItem(FB_URL_KEY, "");
+
+    function getCleanFbUrl() {
+      return (localStorage.getItem(FB_URL_KEY) || "").trim().replace(/\/+$/, "");
+    }
+
+    function getSyncId() {
+      return (localStorage.getItem(SYNC_KEY) || "asos-market-batifa-2026").trim();
+    }
+
+    function updateSyncBadge(text, isLocal = false) {
+      const el = document.getElementById("syncStatusBadge");
+      if (!el) return;
+      el.textContent = text;
+      el.classList.toggle("local", isLocal);
+    }
+
+    async function pushToCloud() {
+      const fbUrl = getCleanFbUrl();
+      if (!fbUrl) {
+        updateSyncBadge("● خەزنا ناوخۆیی (Local)", true);
+        return;
+      }
+      const endpoint = `${fbUrl}/systems/${encodeURIComponent(getSyncId())}.json`;
+      try {
+        updateSyncBadge("↻ ناردنا داتایان...", false);
+        const res = await fetch(endpoint, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(db)
+        });
+        if (res.ok) {
+          updateSyncBadge("● ئۆنلاین Sync چالاکە", false);
+        } else {
+          updateSyncBadge("● کێشە د Cloud دا", true);
+        }
+      } catch {
+        updateSyncBadge("● بێ ئینتەرنێت (Local)", true);
+      }
+    }
+
+    async function pullFromCloud(showAlert = false) {
+      const fbUrl = getCleanFbUrl();
+      if (!fbUrl) {
+        updateSyncBadge("● خەزنا ناوخۆیی (Local)", true);
+        if (showAlert) alert("هێشتا لینکێ Firebase Database نەهاتیە دانان!");
+        return;
+      }
+      const endpoint = `${fbUrl}/systems/${encodeURIComponent(getSyncId())}.json`;
+      try {
+        const res = await fetch(endpoint);
+        if (!res.ok) throw new Error("fetch failed");
+        const remote = await res.json();
+        if (remote && Array.isArray(remote.companies) && Array.isArray(remote.transactions)) {
+          const remoteTime = Number(remote.updatedAt || 0);
+          const localTime = Number(db.updatedAt || 0);
+          if (showAlert || remoteTime > localTime) {
+            isCloudUpdating = true;
+            db = remote;
+            localStorage.setItem(DB_KEY, JSON.stringify(db));
+            renderAll();
+            isCloudUpdating = false;
+          }
+          updateSyncBadge("● ئۆنلاین Sync چالاکە", false);
+          if (showAlert) alert("داتا ب سەرکەفتی ژ Firebase هاتنە راکێشان!");
+        } else if (showAlert) {
+          alert("چ داتا ل سەر ڤی Sync ID یێ نەهاتینە دیتن؛ داتایێن نوکە دێ هێنە ناردن.");
+          await pushToCloud();
+        }
+      } catch {
+        updateSyncBadge("● بێ ئینتەرنێت (Local)", true);
+        if (showAlert) alert("نەشیا پەیوەندیێ ب Firebase بکەت؛ لینک یان ئینتەرنێتێ ب پشکنە.");
+      }
+    }
+
+    function persist() {
+      db.updatedAt = Date.now();
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+      renderAll();
+      if (!isCloudUpdating) pushToCloud();
+    }
+
+    function fmt(n) {
+      return Number(n || 0).toLocaleString("en-US") + " د.ع";
+    }
+
+    function formatNote(t) {
+      const parts = [];
+      if (t.invNo) parts.push("قایمە #" + t.invNo);
+      if (t.note) parts.push(t.note);
+      return parts.join(" — ") || "-";
+    }
+
+    /* PIN Logic */
+    function updateDots() {
+      const dots = document.querySelectorAll(".pin-dot");
+      dots.forEach((d, idx) => d.classList.toggle("filled", idx < pinBuffer.length));
+    }
+
+    function pressPin(d) {
+      if (pinBuffer.length >= 4) return;
+      pinBuffer += d;
+      document.getElementById("pinError").textContent = "";
+      updateDots();
+      if (pinBuffer.length === 4) submitPin();
+    }
+
+    function clearPin() {
+      pinBuffer = pinBuffer.slice(0, -1);
+      updateDots();
+    }
+
+    function submitPin() {
+      const savedPin = localStorage.getItem(PIN_KEY);
+      if (pinBuffer === savedPin) {
+        document.getElementById("lockScreen").style.display = "none";
+        document.getElementById("appShell").style.display = "block";
+        pinBuffer = "";
+        updateDots();
+        renderAll();
+        pullFromCloud(false);
+      } else {
+        document.getElementById("pinError").textContent = "ژمارا نهێنی یا خەلەتە!";
+        pinBuffer = "";
+        updateDots();
+      }
+    }
+
+    function lockApp() {
+      pinBuffer = "";
+      updateDots();
+      document.getElementById("pinError").textContent = "";
+      document.getElementById("appShell").style.display = "none";
+      document.getElementById("lockScreen").style.display = "flex";
+    }
+
+    /* Tabs */
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.getElementById("page-" + tab).classList.add("active");
+      renderAll();
+    }
+
+    /* Calculations */
+    function getCompanyTotals(companyId) {
+      let debt = 0, paid = 0;
+      db.transactions.forEach(t => {
+        if (t.companyId === companyId) {
+          if (t.type === "debt") debt += Number(t.amount || 0);
+          else paid += Number(t.amount || 0);
+        }
+      });
+      return { debt, paid, remaining: debt - paid };
+    }
+
+    function renderDashboard() {
+      let totalDebt = 0, totalPaid = 0;
+      db.transactions.forEach(t => {
+        if (t.type === "debt") totalDebt += Number(t.amount || 0);
+        else totalPaid += Number(t.amount || 0);
+      });
+
+      document.getElementById("kpiTotalDebt").textContent = fmt(totalDebt);
+      document.getElementById("kpiTotalPaid").textContent = fmt(totalPaid);
+      document.getElementById("kpiRemaining").textContent = fmt(totalDebt - totalPaid);
+      document.getElementById("kpiCompCount").textContent = db.companies.length + " شەریکە";
+
+      const recentEl = document.getElementById("recentActivityList");
+      const sorted = [...db.transactions].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+      recentEl.innerHTML = sorted.slice(0, 5).map(t => {
+        const c = db.companies.find(x => x.id === t.companyId);
+        const isDebt = t.type === "debt";
+        return `
+          <div class="recent-item">
+            <div>
+              <div class="recent-name">${c ? c.name : "نەدیار"}</div>
+              <div class="recent-date">${t.date || ""} ${t.invNo ? "• #" + t.invNo : ""}</div>
+            </div>
+            <div class="${isDebt ? "amt-plus" : "amt-minus"}">
+              ${Number(t.amount).toLocaleString("en-US")}${isDebt ? "+" : "-"}
+            </div>
+          </div>
+        `;
+      }).join("") || `<div style="color:var(--muted); text-align:center;">چ تۆمار نینن</div>`;
+
+      const chartEl = document.getElementById("debtChart");
+      const stats = db.companies.map(c => ({
+        name: c.name,
+        rem: Math.max(0, getCompanyTotals(c.id).remaining)
+      }));
+      const maxVal = Math.max(1000, ...stats.map(s => s.rem));
+      chartEl.innerHTML = stats.map(s => {
+        const pct = Math.round((s.rem / maxVal) * 100);
+        return `
+          <div class="bar-col">
+            <div class="bar-val">${s.rem.toLocaleString("en-US")}</div>
+            <div class="bar-fill" style="height:${Math.max(3, pct)}%"></div>
+            <div class="bar-label">${s.name}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderCompanies() {
+      const q = (document.getElementById("companySearch").value || "").trim().toLowerCase();
+      const filtered = db.companies.filter(c =>
+        c.name.toLowerCase().includes(q) || (c.phone || "").toLowerCase().includes(q)
+      );
+
+      document.getElementById("companiesGrid").innerHTML = filtered.map(c => {
+        const st = getCompanyTotals(c.id);
+        return `
+          <div class="comp-card">
+            <div class="comp-top">
+              <div>
+                <div class="comp-name">${c.name}</div>
+                <div class="comp-meta">${c.phone || ""} ${c.note ? "• " + c.note : ""}</div>
+              </div>
+              <button class="btn-danger-sm" onclick="deleteCompany('${c.id}')">ژێبرن</button>
+            </div>
+            <div class="comp-stats">
+              <div>
+                <div class="comp-stat-lbl">ماین</div>
+                <div class="comp-stat-val" style="color:#fbbf24;">${st.remaining.toLocaleString("en-US")}</div>
+              </div>
+              <div>
+                <div class="comp-stat-lbl">وەسل</div>
+                <div class="comp-stat-val" style="color:#34d399;">${st.paid.toLocaleString("en-US")}</div>
+              </div>
+              <div>
+                <div class="comp-stat-lbl">مەردر</div>
+                <div class="comp-stat-val">${st.debt.toLocaleString("en-US")}</div>
+              </div>
+            </div>
+            <div class="comp-actions">
+              <button class="btn btn-coral" onclick="openTxModal('debt', '${c.id}')">+ قایمە</button>
+              <button class="btn btn-green" onclick="openTxModal('payment', '${c.id}')">+ وەسل</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderInvoices() {
+      const q = (document.getElementById("invSearch").value || "").trim().toLowerCase();
+      const type = document.getElementById("invTypeFilter").value;
+      const fromD = document.getElementById("invFromDate").value;
+      const toD = document.getElementById("invToDate").value;
+
+      const rows = db.transactions.filter(t => {
+        const c = db.companies.find(x => x.id === t.companyId);
+        const cname = c ? c.name.toLowerCase() : "";
+        const matchQ = !q || cname.includes(q) || (t.note || "").toLowerCase().includes(q) || (t.invNo || "").toLowerCase().includes(q);
+        const matchType = type === "all" || t.type === type;
+        const matchFrom = !fromD || (t.date && t.date >= fromD);
+        const matchTo = !toD || (t.date && t.date <= toD);
+        return matchQ && matchType && matchFrom && matchTo;
+      });
+
+      document.getElementById("invoicesBody").innerHTML = rows.map(t => {
+        const c = db.companies.find(x => x.id === t.companyId);
+        return `
+          <tr>
+            <td>${t.date || ""}</td>
+            <td><strong>${c ? c.name : "نەدیار"}</strong></td>
+            <td><span class="${t.type === "debt" ? "tag-debt" : "tag-pay"}">${t.type === "debt" ? "قایما قەرزی" : "وەسلێ پارەدانێ"}</span></td>
+            <td>${formatNote(t)}</td>
+            <td><strong>${fmt(t.amount)}</strong></td>
+            <td><button class="btn-danger-sm" onclick="deleteTx('${t.id}')">ژێبرن</button></td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="6" style="text-align:center; color:var(--muted);">چ قایمە نەهاتنە دیتن</td></tr>`;
+    }
+
+    function resetInvoiceFilters() {
+      document.getElementById("invSearch").value = "";
+      document.getElementById("invTypeFilter").value = "all";
+      document.getElementById("invFromDate").value = "";
+      document.getElementById("invToDate").value = "";
+      renderInvoices();
+    }
+
+    function renderStatement() {
+      const sel = document.getElementById("statementCompanySelect");
+      const currentVal = sel.value || (db.companies[0] && db.companies[0].id) || "";
+      sel.innerHTML = db.companies.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+      if (currentVal) sel.value = currentVal;
+
+      const comp = db.companies.find(c => c.id === sel.value);
+      if (!comp) return;
+
+      document.getElementById("stmtTitle").textContent = `ئاسوس مارکێت - ASOS MARKET - ${comp.name}`;
+      document.getElementById("stmtDate").textContent = "رێکەفت: " + new Date().toLocaleDateString("en-CA");
+
+      const txList = db.transactions
+        .filter(t => t.companyId === comp.id)
+        .sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+
+      let debtSum = 0, paidSum = 0, running = 0;
+      const html = txList.map(t => {
+        const amt = Number(t.amount || 0);
+        let dCol = "-", pCol = "-";
+        if (t.type === "debt") {
+          debtSum += amt;
+          running += amt;
+          dCol = amt.toLocaleString("en-US");
+        } else {
+          paidSum += amt;
+          running -= amt;
+          pCol = amt.toLocaleString("en-US");
+        }
+        return `
+          <tr>
+            <td>${t.date || ""}</td>
+            <td>${formatNote(t)}</td>
+            <td>${dCol}</td>
+            <td>${pCol}</td>
+            <td><strong>${running.toLocaleString("en-US")}</strong></td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("statementBody").innerHTML = html || `<tr><td colspan="5" style="text-align:center; color:var(--muted);">چ تۆمار نینن</td></tr>`;
+      document.getElementById("stmtDebt").textContent = fmt(debtSum);
+      document.getElementById("stmtPaid").textContent = fmt(paidSum);
+      document.getElementById("stmtRem").textContent = fmt(debtSum - paidSum);
+      document.getElementById("stmtPayCount").textContent = fmt(paidSum);
+    }
+
+    /* Modals & Actions */
+    function openCompanyModal() {
+      document.getElementById("compNameInput").value = "";
+      document.getElementById("compPhoneInput").value = "";
+      document.getElementById("compNoteInput").value = "زاخو - باتێفا";
+      document.getElementById("companyModal").classList.add("open");
+    }
+
+    function saveCompany() {
+      const name = document.getElementById("compNameInput").value.trim();
+      if (!name) return alert("ناڤێ شەریکێ بنڤیسە!");
+      db.companies.push({
+        id: "c_" + Date.now(),
+        name,
+        phone: document.getElementById("compPhoneInput").value.trim(),
+        note: document.getElementById("compNoteInput").value.trim()
+      });
+      closeModals();
+      persist();
+    }
+
+    function deleteCompany(id) {
+      if (!confirm("دڵنیای کو دڤێت ئەڤ شەریکە بهێتە ژێبرن؟")) return;
+      db.companies = db.companies.filter(c => c.id !== id);
+      db.transactions = db.transactions.filter(t => t.companyId !== id);
+      persist();
+    }
+
+    function openTxModal(type, preselectId = "") {
+      currentTxType = type;
+      const isDebt = type === "debt";
+      document.getElementById("txModalTitle").textContent =
+        isDebt ? "زێدەکرنا قایما قەرزی" : "زێدەکرنا وەسلێ پارەدانێ";
+      document.getElementById("txAmountLabel").textContent =
+        isDebt ? "بڕێ قایمەیێ (د.ع)" : "بڕێ وەسلی (د.ع)";
+      document.getElementById("txPaidGroup").style.display = isDebt ? "block" : "none";
+      document.getElementById("txRemainingBox").style.display = isDebt ? "flex" : "none";
+
+      const sel = document.getElementById("txCompanySelect");
+      sel.innerHTML = db.companies.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+      if (preselectId) sel.value = preselectId;
+
+      document.getElementById("txAmountInput").value = "";
+      document.getElementById("txPaidInput").value = "0";
+      document.getElementById("txDateInput").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("txInvNoInput").value = "";
+      document.getElementById("txNoteInput").value = "";
+      updateRemainingPreview();
+      document.getElementById("txModal").classList.add("open");
+    }
+
+    function updateRemainingPreview() {
+      const amt = parseFloat(document.getElementById("txAmountInput").value) || 0;
+      const paid = parseFloat(document.getElementById("txPaidInput").value) || 0;
+      const rem = amt - paid;
+      const el = document.getElementById("txRemainingValue");
+      el.textContent = fmt(rem);
+      el.style.color = rem > 0 ? "#fbbf24" : "#34d399";
+    }
+
+    function saveTransaction() {
+      const companyId = document.getElementById("txCompanySelect").value;
+      const amount = parseFloat(document.getElementById("txAmountInput").value);
+      const paidAmt = currentTxType === "debt" ? (parseFloat(document.getElementById("txPaidInput").value) || 0) : 0;
+      const date = document.getElementById("txDateInput").value;
+      const invNo = document.getElementById("txInvNoInput").value.trim();
+      const note = document.getElementById("txNoteInput").value.trim();
+
+      if (!companyId || !amount || amount <= 0) return alert("بڕێ قایمەیێ ب دروستی بنڤیسە!");
+      if (currentTxType === "debt" && paidAmt < 0) return alert("پارێ وەسل نەشێت ژ سفر کێمتر بیت!");
+
+      const ts = Date.now();
+      db.transactions.push({
+        id: "t_" + ts,
+        companyId,
+        type: currentTxType,
+        amount,
+        date,
+        invNo,
+        note
+      });
+
+      if (currentTxType === "debt" && paidAmt > 0) {
+        db.transactions.push({
+          id: "t_" + (ts + 1),
+          companyId,
+          type: "payment",
+          amount: paidAmt,
+          date,
+          invNo,
+          note: note ? "وەسلێ قایمێ: " + note : "وەسلێ ل گەل قایمێ"
+        });
+      }
+
+      closeModals();
+      persist();
+    }
+
+    function deleteTx(id) {
+      if (!confirm("ئەڤ تۆمارە بهێتە ژێبرن؟")) return;
+      db.transactions = db.transactions.filter(t => t.id !== id);
+      persist();
+    }
+
+    function closeModals() {
+      document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
+    }
+
+    /* Settings & Backup */
+    function changePin() {
+      const p = document.getElementById("newPinInput").value.trim();
+      if (!/^\d{4}$/.test(p)) return alert("ژمارا نهێنی دڤێت ٤ ژمارە بن!");
+      localStorage.setItem(PIN_KEY, p);
+      document.getElementById("newPinInput").value = "";
+      alert("ژمارا نهێنی ب سەرکەفتی هاتە گوهۆڕین!");
+    }
+
+    function saveCloudConfig() {
+      const url = document.getElementById("firebaseUrlInput").value.trim().replace(/\/+$/, "");
+      const sid = document.getElementById("syncIdInput").value.trim() || "asos-market-batifa-2026";
+      localStorage.setItem(FB_URL_KEY, url);
+      localStorage.setItem(SYNC_KEY, sid);
+      document.getElementById("syncIdDisplay").textContent = sid;
+      if (url) {
+        pullFromCloud(true);
+      } else {
+        updateSyncBadge("● خەزنا ناوخۆیی (Local)", true);
+        alert("Sync ID هاتە خەزنکرن (لینکێ Firebase یێ بەتاڵە).");
+      }
+    }
+
+    function regenerateSyncId() {
+      const newId = "asos-market-batifa-" + Math.random().toString(36).substring(2, 7);
+      localStorage.setItem(SYNC_KEY, newId);
+      document.getElementById("syncIdInput").value = newId;
+      document.getElementById("syncIdDisplay").textContent = newId;
+    }
+
+    function downloadBackup() {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "asos-market-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function restoreBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed.companies && parsed.transactions) {
+            db = parsed;
+            persist();
+            alert("Backup ب سەرکەفتی هاتە ڤەگەراندن!");
+          }
+        } catch {
+          alert("فایلێ Backup یێ دروست نینە!");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderAll() {
+      const sid = getSyncId();
+      const fbUrl = getCleanFbUrl();
+      document.getElementById("syncIdDisplay").textContent = sid;
+      if (document.activeElement !== document.getElementById("syncIdInput")) {
+        document.getElementById("syncIdInput").value = sid;
+      }
+      if (document.activeElement !== document.getElementById("firebaseUrlInput")) {
+        document.getElementById("firebaseUrlInput").value = fbUrl;
+      }
+      if (!fbUrl) {
+        updateSyncBadge("● خەزنا ناوخۆیی (Local)", true);
+      }
+      renderDashboard();
+      renderCompanies();
+      renderInvoices();
+      renderStatement();
+    }
+
+    setInterval(() => {
+      if (document.getElementById("appShell").style.display === "block" && getCleanFbUrl()) {
+        pullFromCloud(false);
+      }
+    }, 15000);
+  </script>
+</body>
+</html>
